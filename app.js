@@ -848,6 +848,30 @@
     applyMotion();
   }
 
+  function decodePushKeyTs(id) {
+    if (!id || typeof id !== 'string' || id.length < 8 || id.charAt(0) !== '-') return 0;
+    var PUSH_CHARS = '-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz';
+    var ts = 0;
+    for (var i = 0; i < 8; i++) {
+      var c = PUSH_CHARS.indexOf(id.charAt(i));
+      if (c < 0) return 0;
+      ts = ts * 64 + c;
+    }
+    return ts;
+  }
+
+  function formatUpdatedLabel(ts) {
+    if (!ts || !isFinite(ts)) return '';
+    var d = new Date(ts + 9 * 3600 * 1000);
+    var days = ['일', '월', '화', '수', '목', '금', '토'];
+    var m = d.getUTCMonth() + 1;
+    var day = d.getUTCDate();
+    var w = days[d.getUTCDay()];
+    var hh = String(d.getUTCHours()).padStart(2, '0');
+    var mm = String(d.getUTCMinutes()).padStart(2, '0');
+    return m + '월 ' + day + '일 (' + w + ') ' + hh + ':' + mm;
+  }
+
   /* ---------------- 렌더 ---------------- */
   function render() {
     if (!status) return;
@@ -856,8 +880,20 @@
     var desks = status.assistants || [];
     var active = desks.filter(function (d) { return ACTIVE_STATES[d.status]; });
 
+    var latestAct = (status.activities || [])[0];
+    var latestTs = 0;
+    if (latestAct) {
+      if (typeof latestAct.ts === 'number') latestTs = latestAct.ts;
+      else if (latestAct.ts) latestTs = Date.parse(latestAct.ts) || 0;
+      if (!latestTs && latestAct._key) latestTs = decodePushKeyTs(latestAct._key);
+    }
+    var metaTs = meta.updated ? (Date.parse(meta.updated) || 0) : 0;
+    var bestLabel = (latestTs && latestTs >= metaTs)
+      ? formatUpdatedLabel(latestTs)
+      : (meta.updatedLabel || (latestTs ? formatUpdatedLabel(latestTs) : '') || meta.updated || '—');
+
     var upd = $('updatedLabel');
-    if (upd) upd.textContent = meta.updatedLabel || meta.updated || '—';
+    if (upd) upd.textContent = bestLabel;
 
     var note = $('publicNote');
     if (note && meta.publicNote) note.textContent = meta.publicNote;
