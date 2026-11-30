@@ -994,13 +994,19 @@
           pushItems.push({ key: k, item: v });
         }
       });
-      // 최신 push 항목(역순)을 위에, 기존 인덱스 항목을 아래에 배치
-      pushItems.reverse().forEach(function (p) { items.push(p.item); });
-      indexedItems.sort(function (a, b) { return a.idx - b.idx; });
+      // 최신 push 항목(Firebase push key 내림차순)을 위에, 기존 인덱스 항목을 아래에 배치
+      pushItems.sort(function (a, b) {
+        var ta = Number(a.item.ts || a.item.createdAt || 0);
+        var tb = Number(b.item.ts || b.item.createdAt || 0);
+        if (ta !== tb) return tb - ta;
+        return a.key < b.key ? 1 : (a.key > b.key ? -1 : 0);
+      });
+      pushItems.forEach(function (p) { items.push(p.item); });
+      indexedItems.sort(function (a, b) { return timeValue(b.time) - timeValue(a.time); });
       indexedItems.forEach(function (x) { items.push(x.item); });
+    } else {
+      items.sort(function (a, b) { return timeValue(b.time) - timeValue(a.time); });
     }
-    // 최신 시간이 위로 — HH:MM 기준(시간 표기가 없는 항목은 뒤로)
-    items.sort(function (a, b) { return timeValue(b.time) - timeValue(a.time); });
     return items;
   }
 
