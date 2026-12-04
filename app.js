@@ -728,6 +728,16 @@
     { x: 44.6, y: 82.0 }
   ];
 
+  /* 안현주 님 자리 옆 바닥 — 삼동이(비숑) 방석 자리 */
+  var PET_SLOT = {
+    id: 'samdong',
+    x: 77.6, y: 56.2,
+    name: '삼동이',
+    role: '비숑 프리제 · 오피스의 귀염둥이',
+    open: 'samdong.png',
+    blink: 'samdong-blink.png'
+  };
+
   var REGION_PINS = [
     { id: 'meeting', x: 23.5, y: 34.2, label: '대회의실', short: '회의실', aria: '대회의실 · 작업 보드' },
     { id: 'owner',   x: 55.4, y: 33.2, label: '지휘실',   short: '지휘실', aria: '지휘실 · 대표님실' },
@@ -929,6 +939,18 @@
 
   /* ---------------- 3D 오피스 핀 ---------------- */
   function pinHtml(p) {
+    if (p.kind === 'pet') {
+      return '' +
+        '<button class="pin pin--pet" type="button" data-id="' + esc(p.id) + '"' +
+        ' style="--x:' + p.x + '%;--y:' + p.y + '%"' +
+        ' aria-label="' + esc(p.aria) + '">' +
+          '<span class="pet-figure">' +
+            '<img class="pet-img pet-img--open" src="' + esc(p.open) + '" alt="" aria-hidden="true" />' +
+            '<img class="pet-img pet-img--blink" src="' + esc(p.blink) + '" alt="" aria-hidden="true" />' +
+          '</span>' +
+          '<span class="pet-label">' + esc(p.label) + '</span>' +
+        '</button>';
+    }
     return '' +
       '<button class="pin" type="button" data-id="' + esc(p.id) + '"' +
       ' data-state="' + esc(p.state) + '"' +
@@ -992,6 +1014,14 @@
         aria: (d.name || slot.id) + ' 데스크 상세 보기',
         delay: (0.3 + i * 0.35).toFixed(2)
       });
+    });
+
+    /* 안현주 님 자리 옆 — 삼동이(비숑). 데스크 수·집계에는 넣지 않습니다. */
+    pins.push({
+      id: PET_SLOT.id, kind: 'pet', x: PET_SLOT.x, y: PET_SLOT.y,
+      label: PET_SLOT.name,
+      open: PET_SLOT.open, blink: PET_SLOT.blink,
+      aria: '삼동이 · ' + PET_SLOT.role + ' — 눌러서 인사해 보기'
     });
 
     /* 자리가 없는 추가 데스크 — 합류석 */
@@ -1320,6 +1350,18 @@
 
   function drawerHtml(id) {
     if (!status) return '';
+
+    if (id === 'samdong') {
+      return drawerShell('삼동이', '비숑 프리제 · 오피스의 귀염둥이',
+          '<div class="seat-ava seat-ava--pet"><img src="samdong.png" alt="삼동이" /></div>') +
+        '<div class="dr-section"><p class="dr-label">지금</p>' +
+          '<div class="dr-card">안현주 님 자리 옆 방석에 엎드려 있어요. 가끔 눈을 깜빡이며 팀을 지켜봅니다.</div></div>' +
+        '<div class="dr-section"><p class="dr-label">좋아하는 것</p>' +
+          '<div class="dr-tags"><span class="dr-tag">낮잠</span><span class="dr-tag">간식</span>' +
+          '<span class="dr-tag">쓰다듬기</span><span class="dr-tag">회의실 순찰</span></div></div>' +
+        '<div class="dr-section"><p class="dr-label">한마디</p>' +
+          '<div class="dr-card">멍! 오늘도 대표님 옆에서 같이 힘내요 🐾</div></div>';
+    }
 
     if (id === 'owner') {
       var o = status.owner || {};

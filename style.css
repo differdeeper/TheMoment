@@ -480,6 +480,75 @@ body:not(.motion-off) .pin[data-motion="spin"] .pin-dot { animation: spin360 2.8
 body.motion-off .pin[data-motion="spin"] .pin-dot,
 body.motion-off .pin .pin-dot { animation: none; }
 
+/* ---------------- 삼동이 (오피스 마스코트) ---------------- */
+.pin--pet {
+  flex-direction: column;
+  gap: 0;
+  width: clamp(42px, 10.5%, 96px);
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  transform: translate(-50%, -100%);
+  z-index: 3;
+}
+
+.pin--pet:hover,
+.pin--pet:focus-visible {
+  background: none;
+  box-shadow: none;
+  z-index: 6;
+}
+
+.pin--pet:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, .9);
+  outline-offset: 4px;
+  border-radius: 14px;
+}
+
+.pin--pet:active { transform: translate(-50%, -100%) scale(.97); }
+
+.pet-figure { position: relative; display: block; width: 100%; }
+
+.pet-img { display: block; width: 100%; height: auto; }
+
+.pet-img--open { position: static; filter: drop-shadow(0 3px 5px rgba(40, 26, 12, .3)); }
+
+.pet-img--blink { position: absolute; inset: 0; opacity: 0; }
+
+.pet-label {
+  display: inline-block;
+  margin-top: -1px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(24, 30, 42, .78);
+  color: #fff;
+  font-size: clamp(8px, 2.6vw, 10px);
+  font-weight: 800;
+  letter-spacing: -.01em;
+  line-height: 1.35;
+  white-space: nowrap;
+  box-shadow: 0 3px 8px rgba(16, 24, 40, .24);
+}
+
+.pin--pet:hover .pet-label,
+.pin--pet:focus-visible .pet-label { background: rgba(15, 20, 30, .93); }
+
+/* 눈 깜빡임 — 모션 ON 일 때만, 4초에 두 번 깜빡 */
+body:not(.motion-off) .pet-img--blink { animation: petBlink 4s linear infinite; }
+
+@keyframes petBlink {
+  0%, 85.5%    { opacity: 0; }
+  86.5%, 89.5% { opacity: 1; }
+  90.5%, 93.5% { opacity: 0; }
+  94.5%, 96.5% { opacity: 1; }
+  97.5%, 100%  { opacity: 0; }
+}
+
+body.motion-off .pet-img--blink { animation: none; opacity: 0; }
+
 /* ---------------- 피드 ---------------- */
 .feed {
   list-style: none;
@@ -813,6 +882,17 @@ body.motion-off .pin .pin-dot { animation: none; }
   color: #fff;
   background: linear-gradient(150deg, var(--c1, #a9c8ff), var(--c2, #6f9dff));
 }
+
+/* 삼동이 — 드로어 머리 이미지 */
+.seat-ava--pet {
+  width: 52px;
+  height: 44px;
+  border-radius: 14px;
+  background: linear-gradient(150deg, #fff3df, #f2d3a2);
+  overflow: hidden;
+}
+
+.seat-ava--pet img { width: 100%; height: 100%; object-fit: contain; }
 
 .seat-body { min-width: 0; flex: 1; }
 .seat-name { margin: 0; font-size: 12.5px; font-weight: 800; letter-spacing: -.02em; }
